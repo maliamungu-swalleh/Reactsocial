@@ -5,35 +5,47 @@ import {
   CheckSquare,
   BarChart3,
   Settings,
-  Plus,
-  Trash2,
-  Check,
-  Circle,
-  TrendingUp,
-  Users,
-  Clock,
-  Zap,
+  User,
+  Crown,
+  LogOut,
   Moon,
   Sun,
   Menu,
   X,
+  Zap,
 } from "lucide-react";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import AuthPage from "./components/AuthPage";
 import Dashboard from "./components/Dashboard";
 import Tasks from "./components/Tasks";
 import Analytics from "./components/Analytics";
+import ProfilePage from "./components/ProfilePage";
+import UpgradePage from "./components/UpgradePage";
 import SettingsPage from "./components/SettingsPage";
 
-type Page = "dashboard" | "tasks" | "analytics" | "settings";
+type Page = "dashboard" | "tasks" | "analytics" | "profile" | "upgrade" | "settings";
 
-export default function App() {
+function AppContent() {
+  const { user, isAuthenticated, logout } = useAuth();
   const [currentPage, setCurrentPage] = useState<Page>("dashboard");
   const [darkMode, setDarkMode] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Show auth page if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className={darkMode ? "dark" : ""}>
+        <AuthPage />
+      </div>
+    );
+  }
 
   const navItems = [
     { id: "dashboard" as Page, label: "Dashboard", icon: LayoutDashboard },
     { id: "tasks" as Page, label: "Tasks", icon: CheckSquare },
     { id: "analytics" as Page, label: "Analytics", icon: BarChart3 },
+    { id: "profile" as Page, label: "Profile", icon: User },
+    { id: "upgrade" as Page, label: user?.plan === "professional" ? "Pro Plan" : "Upgrade", icon: Crown },
     { id: "settings" as Page, label: "Settings", icon: Settings },
   ];
 
@@ -45,6 +57,10 @@ export default function App() {
         return <Tasks />;
       case "analytics":
         return <Analytics />;
+      case "profile":
+        return <ProfilePage />;
+      case "upgrade":
+        return <UpgradePage />;
       case "settings":
         return <SettingsPage darkMode={darkMode} setDarkMode={setDarkMode} />;
       default:
@@ -112,11 +128,13 @@ export default function App() {
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                      ? item.id === "upgrade"
+                        ? "bg-gradient-to-r from-indigo-500/10 to-purple-500/10 dark:from-indigo-500/20 dark:to-purple-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30"
+                        : "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shadow-sm"
                       : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50 hover:text-gray-900 dark:hover:text-gray-200"
                   }`}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className={`w-5 h-5 ${item.id === "upgrade" && user?.plan !== "professional" ? "text-indigo-500" : ""}`} />
                   {item.label}
                   {isActive && (
                     <motion.div
@@ -124,19 +142,40 @@ export default function App() {
                       className="ml-auto w-1.5 h-1.5 rounded-full bg-indigo-500"
                     />
                   )}
+                  {item.id === "upgrade" && user?.plan === "professional" && (
+                    <span className="ml-auto text-xs bg-yellow-400 text-yellow-900 px-1.5 py-0.5 rounded-full font-bold">
+                      PRO
+                    </span>
+                  )}
                 </motion.button>
               );
             })}
           </nav>
 
-          <div className="p-4 m-3 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
-            <p className="text-sm font-medium">Pro Plan</p>
-            <p className="text-xs opacity-80 mt-1">
-              Unlock all features and unlimited projects
-            </p>
-            <button className="mt-3 w-full py-2 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-medium transition-colors backdrop-blur-sm">
-              Upgrade Now
-            </button>
+          {/* User card in sidebar */}
+          <div className="p-3 m-3 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-xs font-bold">
+                {user?.avatar || "JD"}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{user?.name}</p>
+                <p className="text-xs text-gray-400 truncate">{user?.email}</p>
+              </div>
+              <button
+                onClick={logout}
+                className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all"
+                title="Sign out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+            {user?.plan === "professional" && (
+              <div className="mt-2 flex items-center gap-1 text-xs text-yellow-600 dark:text-yellow-400">
+                <Crown className="w-3 h-3" />
+                <span className="font-medium">Professional Plan</span>
+              </div>
+            )}
           </div>
         </motion.aside>
 
@@ -157,7 +196,7 @@ export default function App() {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-xl font-semibold capitalize"
               >
-                {currentPage}
+                {currentPage === "upgrade" && user?.plan === "professional" ? "Pro Plan" : currentPage}
               </motion.h1>
             </div>
 
@@ -172,9 +211,12 @@ export default function App() {
                   <Moon className="w-5 h-5 text-gray-600" />
                 )}
               </button>
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
-                JD
-              </div>
+              <button
+                onClick={() => setCurrentPage("profile")}
+                className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-sm font-bold hover:ring-2 hover:ring-indigo-300 transition-all"
+              >
+                {user?.avatar || "JD"}
+              </button>
             </div>
           </header>
 
@@ -195,5 +237,13 @@ export default function App() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }

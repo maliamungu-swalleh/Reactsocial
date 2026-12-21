@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Moon, Sun, Bell, Globe, Shield, Palette, User, Mail, Save, Check } from "lucide-react";
+import { Moon, Sun, Bell, Globe, Palette, Save, Check } from "lucide-react";
 
 interface SettingsPageProps {
   darkMode: boolean;
@@ -20,58 +20,10 @@ export default function SettingsPage({ darkMode, setDarkMode }: SettingsPageProp
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      {/* Profile Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700"
-      >
-        <div className="flex items-center gap-3 mb-6">
-          <User className="w-5 h-5 text-indigo-500" />
-          <h3 className="text-lg font-semibold">Profile</h3>
-        </div>
-        <div className="flex items-center gap-6 mb-6">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-2xl font-bold">
-            JD
-          </div>
-          <div>
-            <p className="font-semibold text-lg">John Doe</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">john.doe@example.com</p>
-            <button className="mt-2 text-sm text-indigo-500 hover:text-indigo-600 font-medium">
-              Change avatar
-            </button>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1 block">
-              Full Name
-            </label>
-            <input
-              type="text"
-              defaultValue="John Doe"
-              className="w-full px-4 py-2.5 bg-gray-100 dark:bg-gray-700 rounded-xl border-none outline-none text-sm focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1 block">
-              <Mail className="w-4 h-4 inline mr-1" />
-              Email
-            </label>
-            <input
-              type="email"
-              defaultValue="john.doe@example.com"
-              className="w-full px-4 py-2.5 bg-gray-100 dark:bg-gray-700 rounded-xl border-none outline-none text-sm focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-        </div>
-      </motion.div>
-
       {/* Appearance */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
         className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700"
       >
         <div className="flex items-center gap-3 mb-6">
@@ -108,7 +60,7 @@ export default function SettingsPage({ darkMode, setDarkMode }: SettingsPageProp
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
+        transition={{ delay: 0.1 }}
         className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700"
       >
         <div className="flex items-center gap-3 mb-6">
@@ -159,7 +111,7 @@ export default function SettingsPage({ darkMode, setDarkMode }: SettingsPageProp
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
+        transition={{ delay: 0.2 }}
         className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700"
       >
         <div className="flex items-center gap-3 mb-6">
@@ -188,7 +140,7 @@ export default function SettingsPage({ darkMode, setDarkMode }: SettingsPageProp
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
+        transition={{ delay: 0.3 }}
         className="flex justify-end"
       >
         <button
